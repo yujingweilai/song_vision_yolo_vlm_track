@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+websockets>=13,<17
+openai>=1.60,<3
+lap>=0.5.12
+pywin32>=306; sys_platform == 'win32'
