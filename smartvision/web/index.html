@@ -30,7 +30,9 @@
       </div>
     </header>
     <main class="wrap">
-      <div id="offline" role="alert" hidden>当前仅可预览和画框。请双击 start.bat，再打开 <a href="http://127.0.0.1:8000/">本机工作台</a>。</div>
+      <div id="offline" role="alert" hidden>
+        当前仅可预览和画框。请双击 start.bat，再打开 <a href="http://127.0.0.1:8000/">本机工作台</a>。
+      </div>
       <section class="panel monitor">
         <div class="row bar">
           <select id="camera" aria-label="摄像头">
@@ -67,8 +69,8 @@
           </div>
         </div>
         <div class="row bar">
-          <b id="status" role="status">待机</b><code id="size"></code>
-          <button id="freeze" disabled>定格标注</button><button id="live" disabled>返回预览</button>
+          <b id="status" role="status">待机</b><code id="size"></code> <button id="freeze" disabled>定格标注</button
+          ><button id="live" disabled>返回预览</button>
           <label class="push"><input type="checkbox" checked id="overlay" /> 显示标注</label
           ><button id="snapshot" disabled>保存快照</button>
         </div>
@@ -80,7 +82,10 @@
         </div>
       </section>
       <aside class="panel">
-        <div class="row"><h2><i>01</i> 云端识别</h2><small class="push" id="cloud">可选</small></div>
+        <div class="row">
+          <h2><i>01</i> 云端识别</h2>
+          <small class="push" id="cloud">可选</small>
+        </div>
         <textarea id="query" rows="2" aria-label="目标描述" placeholder="描述目标，例如：桌上的蓝色水杯"></textarea>
         <button class="wide" id="identify" disabled>定格并识别 · VLM</button>
         <p>仅发送当前帧。手动画框无需 API。</p>

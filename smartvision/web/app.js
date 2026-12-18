@@ -523,9 +523,10 @@ function setService(online) {
 function apply(data) {
   settings = data;
   setService(true);
-  $("recovery").textContent = settings.auto_recover && settings.has_key
-    ? "已开启云端找回：全部丢失 5 秒后发送一帧，需重新确认。"
-    : "自动找回已关闭 · 本地 CPU 推理";
+  $("recovery").textContent =
+    settings.auto_recover && settings.has_key
+      ? "已开启云端找回：全部丢失 5 秒后发送一帧，需重新确认。"
+      : "自动找回已关闭 · 本地 CPU 推理";
 }
 $("settings").onclick = () => {
   for (const field of fields) {
