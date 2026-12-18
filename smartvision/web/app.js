@@ -21,7 +21,7 @@ let state = "idle",
   reference,
   uploaded = false;
 const labels = {
-  idle: "未连接",
+  idle: "待机",
   loading: "载入中",
   live: "实时预览",
   edit: "定格标注",
@@ -45,7 +45,7 @@ function log(message, error = false) {
 }
 
 async function api(path, body, signal) {
-  const response = await fetch(`/api/${path}`, {
+  const options = {
     signal,
     cache: "no-store",
     ...(body === undefined
@@ -55,8 +55,18 @@ async function api(path, body, signal) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         }),
-  });
-  const data = await response.json();
+  };
+  let data, response;
+  try {
+    if (location.protocol === "file:") throw new Error();
+    response = await fetch(`/api/${path}`, options);
+    if (!response.headers.get("content-type")?.includes("application/json")) throw new Error();
+    data = await response.json();
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    setService(false);
+    throw new Error("本机服务无响应或返回格式异常，请检查启动窗口并刷新页面");
+  }
   if (!response.ok || data.detail)
     throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail) || response.statusText);
   return data;
@@ -77,12 +87,15 @@ function update(next = state) {
   $("snapshot").disabled = !visible;
   $("live").disabled = !stream || state === "live" || state === "loading";
   $("freeze").disabled = state !== "live" && !running;
-  $("identify").disabled = !editing && state !== "live";
+  $("live").hidden = $("live").disabled;
+  $("freeze").hidden = $("freeze").disabled;
+  $("open").classList.toggle("primary", state === "idle");
+  $("identify").disabled = $("query").disabled || (!editing && state !== "live");
   $("identify").textContent = editing ? "识别当前图片 · VLM" : "定格并识别 · VLM";
   $("clear").disabled = !editing || !objects.length;
   $("mode").disabled = running || state === "connecting";
-  $("start").disabled = !editing || !selected().length;
-  $("start").textContent = uploaded && !stream ? "确认并检测单帧" : "确认并开始跟踪";
+  $("start").disabled = $("settings").disabled || !editing || !selected().length;
+  $("start").textContent = !uploaded ? "确认并开始跟踪" : stream ? "用图片跟踪摄像头目标" : "确认并检测单帧";
   $("count").textContent = running ? results.length : selected().length;
   for (const input of $("targets").querySelectorAll("input,button")) input.disabled = !editing;
 }
@@ -260,7 +273,7 @@ async function openCamera() {
 
 function freeze() {
   interrupt();
-  objects = results.map((o) => ({ name: o.name, english: "", bbox: [...o.bbox], checked: true }));
+  objects = results.map(({ name, english, bbox }) => ({ name, english, bbox: [...bbox], checked: true }));
   results = [];
   active = null;
   reference = jpeg();
@@ -417,7 +430,7 @@ $("start").onclick = () => {
     return log("请填写目标名称，文本模式还需英文名", true);
   const token = interrupt();
   update("connecting");
-  const recover = settings.auto_recover && stream;
+  const recover = settings.auto_recover && settings.has_key && stream;
   // Keep the displayed frame paired with its boxes while inference is pending.
   const pending = document.createElement("canvas");
   const buffer = pending.getContext("2d");
@@ -453,8 +466,11 @@ $("start").onclick = () => {
     send({ type: "frame", image: pending.toDataURL("image/jpeg", 0.92) });
   }
   ws.onopen = () => send({ type: "start", image: reference, objects: targets, mode });
-  ws.onclose = () => fail("连接关闭");
-  ws.onerror = () => fail("无法连接本地服务");
+  ws.onclose = () => {
+    if (token !== epoch) return;
+    setService(false);
+    fail("本机连接已关闭，请检查服务后刷新页面");
+  };
   ws.onmessage = (event) => {
     if (token !== epoch) return;
     clearTimeout(timer);
@@ -495,9 +511,19 @@ $("start").onclick = () => {
   };
 };
 
+function setService(online) {
+  $("settings").disabled = !online;
+  $("offline").hidden = online;
+  $("service").textContent = online ? "本机在线" : "仅预览";
+  $("service").classList.toggle("error", !online);
+  $("cloud").textContent = !online ? "不可用" : settings.has_key ? "已配置" : "请在设置中填写密钥";
+  $("query").disabled = !online || !settings.has_key;
+  update();
+}
 function apply(data) {
   settings = data;
-  $("recovery").textContent = settings.auto_recover
+  setService(true);
+  $("recovery").textContent = settings.auto_recover && settings.has_key
     ? "已开启云端找回：全部丢失 5 秒后发送一帧，需重新确认。"
     : "自动找回已关闭 · 本地 CPU 推理";
 }
@@ -571,9 +597,9 @@ async function init() {
     }
     log("工作台就绪，预览不会自动上传图片");
   } catch (err) {
+    setService(false);
     log(`设置读取失败：${err.message}`, true);
   } finally {
-    $("settings").disabled = false;
     cameras();
   }
 }

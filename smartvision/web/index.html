@@ -24,11 +24,13 @@
           <circle cx="18" cy="18" r="7" />
         </svg>
         <h1>Smart<span>Vision</span></h1>
-        <small class="desktop">视觉工作台</small> <span class="push chip">本地 · CPU</span
-        ><button id="settings">⚙ 设置</button>
+        <small class="desktop">视觉工作台</small>
+        <span class="push chip" id="service" role="status">连接中</span>
+        <button id="settings" disabled>设置</button>
       </div>
     </header>
     <main class="wrap">
+      <div id="offline" role="alert" hidden>当前仅可预览和画框。请双击 start.bat，再打开 <a href="http://127.0.0.1:8000/">本机工作台</a>。</div>
       <section class="panel monitor">
         <div class="row bar">
           <select id="camera" aria-label="摄像头">
@@ -63,9 +65,9 @@
             <h2>等待输入画面</h2>
             <p>开启摄像头或导入图片，开始标注目标</p>
           </div>
-          <b id="status" role="status">未连接</b><code id="size"></code>
         </div>
         <div class="row bar">
+          <b id="status" role="status">待机</b><code id="size"></code>
           <button id="freeze" disabled>定格标注</button><button id="live" disabled>返回预览</button>
           <label class="push"><input type="checkbox" checked id="overlay" /> 显示标注</label
           ><button id="snapshot" disabled>保存快照</button>
@@ -78,10 +80,10 @@
         </div>
       </section>
       <aside class="panel">
-        <h2><i>01</i> 识别目标</h2>
+        <div class="row"><h2><i>01</i> 云端识别</h2><small class="push" id="cloud">可选</small></div>
         <textarea id="query" rows="2" aria-label="目标描述" placeholder="描述目标，例如：桌上的蓝色水杯"></textarea>
         <button class="wide" id="identify" disabled>定格并识别 · VLM</button>
-        <p>识别会将当前帧发送至配置的模型。仅手动画框无需云端识别。</p>
+        <p>仅发送当前帧。手动画框无需 API。</p>
         <hr />
         <div class="row">
           <h2><i>02</i> 确认目标</h2>

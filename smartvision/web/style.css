@@ -21,9 +21,13 @@ h2,
 p {
   margin: 0;
 }
-body {
-  background: radial-gradient(ellipse at 18% 0, #14273777, transparent 60%);
-  min-height: 100vh;
+#offline {
+  grid-column: 1/-1;
+  color: #ffce92;
+}
+a,
+.chip {
+  color: var(--mint);
 }
 .wrap {
   width: min(1420px, 95%);
@@ -39,7 +43,7 @@ body {
   margin-left: auto;
 }
 header {
-  padding: 17px 0;
+  padding: 10px 0;
   background: #0d1520;
   border-bottom: 1px solid var(--line);
 }
@@ -84,18 +88,17 @@ code {
 }
 main.wrap {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px;
-  gap: 18px;
-  padding: 24px 0;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 352px);
+  gap: 16px;
+  padding: 16px 0;
   align-items: start;
 }
 .panel,
 dialog {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 12px 44px #0002;
 }
 button,
 select,
@@ -155,7 +158,7 @@ textarea {
   width: 100%;
 }
 .bar {
-  padding: 15px;
+  padding: 10px;
   gap: 8px;
 }
 #camera {
@@ -166,11 +169,11 @@ textarea {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 300px;
+  width: 100%;
+  min-height: 280px;
+  max-height: calc(100dvh - 288px);
   aspect-ratio: 16/10;
-  background:
-    linear-gradient(#24364a40 1px, transparent 1px), linear-gradient(90deg, #24364a40 1px, transparent 1px), #070d15;
-  background-size: 36px 36px;
+  background: #060b12;
   overflow: hidden;
 }
 #empty {
@@ -180,15 +183,8 @@ textarea {
 }
 #empty svg {
   color: var(--mint);
-  filter: drop-shadow(0 0 20px #58f3c477);
-}
-#status,
-code {
-  position: absolute;
-  pointer-events: none;
-  bottom: 10px;
-  left: 10px;
-  opacity: 0.86;
+  width: 64px;
+  height: 52px;
 }
 #status::before {
   content: "";
@@ -203,8 +199,10 @@ code {
   color: var(--mint);
 }
 code {
-  left: auto;
-  right: 10px;
+  border: none;
+  padding: 0;
+  color: var(--soft);
+  background: none;
 }
 code:empty {
   display: none;
@@ -226,7 +224,7 @@ canvas.editing {
   grid-template-columns: repeat(4, 1fr);
   border-top: 1px solid var(--line);
   text-align: center;
-  padding: 18px 0;
+  padding: 8px 0;
 }
 .stats div + div {
   border-left: 1px solid var(--line);
@@ -241,7 +239,7 @@ strong {
 aside,
 .log,
 dialog {
-  padding: 21px;
+  padding: 16px;
 }
 i {
   font: 600 13px monospace;
@@ -250,7 +248,7 @@ i {
 hr {
   border: none;
   border-top: 1px solid var(--line);
-  margin: 20px 0;
+  margin: 14px 0;
 }
 .wide,
 #query,
@@ -291,7 +289,7 @@ hr {
   grid-column: 1/-1;
 }
 #logs {
-  height: 110px;
+  max-height: 110px;
   overflow: auto;
   font: 13px/1.95 monospace;
   color: #c0d0e2;
@@ -332,7 +330,7 @@ form select {
 output {
   overflow-wrap: anywhere;
 }
-@media (max-width: 1000px) {
+@media (max-width: 860px) {
   main.wrap {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -345,12 +343,17 @@ output {
   }
 }
 @media (max-width: 600px) {
-  .desktop,
-  .chip {
+  .desktop {
     display: none;
   }
-  #settings {
-    margin-left: auto;
+  h1 {
+    font-size: 18px;
+  }
+  header svg {
+    width: 24px;
+  }
+  .chip {
+    padding: 4px 6px;
   }
   .row {
     gap: 7px;
@@ -372,7 +375,7 @@ output {
     flex: 1;
   }
   .stage {
-    min-height: 245px;
+    min-height: 200px;
   }
   strong {
     font-size: 14px;

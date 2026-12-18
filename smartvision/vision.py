@@ -143,7 +143,6 @@ class Session:
         """Start a fresh tracker when replacing prompt embeddings."""
         self.mode = mode
         self.model = YOLOE("yoloe-26s-seg.pt")
-        self.names = [o["name"] for o in self.objects]
         self.classes = list(range(len(self.objects)))
         if mode == "visual":
             prompts = {
@@ -180,7 +179,7 @@ class Session:
             self.ids[i] = int(boxes.id[j])
             self.previous[i] = boxes.xyxy[j]
             selected.append(
-                {"bbox": boxes.xyxy[j].tolist(), "id": self.ids[i], "name": self.names[i], "conf": float(boxes.conf[j])}
+                {**self.objects[i], "bbox": boxes.xyxy[j].tolist(), "id": self.ids[i], "conf": float(boxes.conf[j])}
             )
         return selected
 
