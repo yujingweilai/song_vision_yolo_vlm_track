@@ -1,75 +1,156 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SmartVision · 视觉工作台</title>
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./app.js"></script>
-</head>
-<body>
-  <header><div class="wrap row">
-    <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 4H5v8m19-8h7v8M5 24v8h7m19-8v8h-7"/><circle cx="18" cy="18" r="7"/></svg>
-    <h1>Smart<span>Vision</span></h1><small class="desktop">视觉工作台</small>
-    <span class="push chip">本地 · CPU</span><button id="settings">⚙ 设置</button>
-  </div></header>
-  <main class="wrap">
-    <section class="panel monitor">
-      <div class="row bar">
-        <select id="camera" aria-label="摄像头"><option value="">默认摄像头</option></select>
-        <select id="resolution" aria-label="分辨率"><option>640x480</option><option selected>1280x720</option><option>1920x1080</option></select>
-        <button id="open" class="primary">开启摄像头</button><button id="upload">导入图片</button>
-        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
-        <button class="push" id="stop" disabled>停止</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SmartVision · 视觉工作台</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <svg
+          width="36"
+          height="36"
+          viewBox="0 0 36 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M12 4H5v8m19-8h7v8M5 24v8h7m19-8v8h-7" />
+          <circle cx="18" cy="18" r="7" />
+        </svg>
+        <h1>Smart<span>Vision</span></h1>
+        <small class="desktop">视觉工作台</small> <span class="push chip">本地 · CPU</span
+        ><button id="settings">⚙ 设置</button>
       </div>
-      <div class="stage">
-        <video id="video" playsinline muted hidden></video>
-        <canvas id="view" hidden aria-label="画面与目标标注区"></canvas>
-        <div id="empty">
-          <svg width="88" height="72" viewBox="0 0 88 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="18" width="55" height="38" rx="9"/><path d="M64 31l15-8v28l-15-8"/><circle cx="36" cy="37" r="10"/></svg>
-          <h2>等待输入画面</h2><p>开启摄像头或导入图片，开始标注目标</p>
+    </header>
+    <main class="wrap">
+      <section class="panel monitor">
+        <div class="row bar">
+          <select id="camera" aria-label="摄像头">
+            <option value="">默认摄像头</option>
+          </select>
+          <select id="resolution" aria-label="分辨率">
+            <option>640x480</option>
+            <option selected>1280x720</option>
+            <option>1920x1080</option>
+          </select>
+          <button id="open" class="primary">开启摄像头</button><button id="upload">导入图片</button>
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden />
+          <button class="push" id="stop" disabled>停止</button>
         </div>
-        <b id="status" role="status">未连接</b><code id="size"></code>
-      </div>
-      <div class="row bar">
-        <button id="freeze" disabled>定格标注</button><button id="live" disabled>返回预览</button>
-        <label class="push"><input type="checkbox" checked id="overlay"> 显示标注</label><button id="snapshot" disabled>保存快照</button>
-      </div>
-      <div class="stats"><div>目标数<strong id="count">0</strong></div><div>处理帧率<strong id="fps">—</strong></div><div>推理耗时<strong id="ms">—</strong></div><div>运行模式<strong id="actual">—</strong></div></div>
-    </section>
-    <aside class="panel">
-      <h2><i>01</i> 识别目标</h2>
-      <textarea id="query" rows="2" aria-label="目标描述" placeholder="描述目标，例如：桌上的蓝色水杯"></textarea>
-      <button class="wide" id="identify" disabled>定格并识别 · VLM</button>
-      <p>识别会将当前帧发送至配置的模型。仅手动画框无需云端识别。</p>
-      <hr><div class="row"><h2><i>02</i> 确认目标</h2><button class="push" id="clear" disabled>清空</button></div>
-      <p id="hint">定格后拖动空白区域画框，拖动框体移动，拖动四角缩放。</p>
-      <div id="targets"></div>
-      <hr><h2><i>03</i> 本地跟踪</h2>
-      <select id="mode" class="wide" aria-label="跟踪模式"><option value="auto">自动选择</option><option value="visual">视觉提示 · 目标框</option><option value="text">文本提示 · 英文名称</option></select>
-      <button class="primary wide" id="start" disabled>确认并开始跟踪</button>
-      <p id="recovery"></p>
-    </aside>
-    <section class="panel log"><div class="row"><h2>运行日志</h2><button class="push" id="clean">清除</button></div><div id="logs" role="log"></div></section>
-  </main>
-  <dialog id="dialog">
-    <form id="form">
-      <div class="row full"><h2>工作台设置</h2><button type="button" id="close" class="push">关闭</button></div>
-      <label class="full">模型服务地址<input name="base_url" type="url" placeholder="https://…"></label>
-      <label>模型名称<input name="model" required value="qwen3-vl-plus"></label>
-      <label>坐标格式<select name="coord"><option value="1000">0 – 1000</option><option value="pixel">像素</option><option value="1">0 – 1</option></select></label>
-      <label class="full">API Key<input type="password" autocomplete="off" name="key"></label>
-      <label class="full"><input type="checkbox" name="clear_key"> 删除已保存的密钥</label>
-      <label class="full">识别提示词<textarea name="prompt" rows="3"></textarea></label>
-      <label>超时（秒）<input name="timeout" type="number" min="1" max="120" required></label>
-      <label>置信度<input name="conf" type="number" min="0.01" max="1" step="0.01" required></label>
-      <label>推理尺寸<select name="imgsz"><option>416</option><option>512</option><option>640</option></select></label>
-      <label>跟踪器<select name="tracker"><option value="bytetrack">ByteTrack</option><option value="botsort">BoT-SORT</option></select></label>
-      <label class="full"><input name="auto_recover" type="checkbox"> 全部目标丢失 5 秒后自动向模型发送一帧，重新识别一次，需手动确认</label>
-      <p class="full">保存时同时记住主界面的摄像头与分辨率。测试仅使用已保存配置，不发送图片。</p>
-      <div class="row full"><button type="button" id="test">测试已保存配置</button><button class="primary push" id="save">保存设置</button></div>
-      <output id="notice" class="full"></output>
-    </form>
-  </dialog>
-</body>
+        <div class="stage">
+          <video id="video" playsinline muted hidden></video>
+          <canvas id="view" hidden aria-label="画面与目标标注区"></canvas>
+          <div id="empty">
+            <svg
+              width="88"
+              height="72"
+              viewBox="0 0 88 72"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            >
+              <rect x="9" y="18" width="55" height="38" rx="9" />
+              <path d="M64 31l15-8v28l-15-8" />
+              <circle cx="36" cy="37" r="10" />
+            </svg>
+            <h2>等待输入画面</h2>
+            <p>开启摄像头或导入图片，开始标注目标</p>
+          </div>
+          <b id="status" role="status">未连接</b><code id="size"></code>
+        </div>
+        <div class="row bar">
+          <button id="freeze" disabled>定格标注</button><button id="live" disabled>返回预览</button>
+          <label class="push"><input type="checkbox" checked id="overlay" /> 显示标注</label
+          ><button id="snapshot" disabled>保存快照</button>
+        </div>
+        <div class="stats">
+          <div>目标数<strong id="count">0</strong></div>
+          <div>处理帧率<strong id="fps">—</strong></div>
+          <div>推理耗时<strong id="ms">—</strong></div>
+          <div>运行模式<strong id="actual">—</strong></div>
+        </div>
+      </section>
+      <aside class="panel">
+        <h2><i>01</i> 识别目标</h2>
+        <textarea id="query" rows="2" aria-label="目标描述" placeholder="描述目标，例如：桌上的蓝色水杯"></textarea>
+        <button class="wide" id="identify" disabled>定格并识别 · VLM</button>
+        <p>识别会将当前帧发送至配置的模型。仅手动画框无需云端识别。</p>
+        <hr />
+        <div class="row">
+          <h2><i>02</i> 确认目标</h2>
+          <button class="push" id="clear" disabled>清空</button>
+        </div>
+        <p id="hint">定格后拖动空白区域画框，拖动框体移动，拖动四角缩放。</p>
+        <div id="targets"></div>
+        <hr />
+        <h2><i>03</i> 本地跟踪</h2>
+        <select id="mode" class="wide" aria-label="跟踪模式">
+          <option value="auto">自动选择</option>
+          <option value="visual">视觉提示 · 目标框</option>
+          <option value="text">文本提示 · 英文名称</option>
+        </select>
+        <button class="primary wide" id="start" disabled>确认并开始跟踪</button>
+        <p id="recovery"></p>
+      </aside>
+      <section class="panel log">
+        <div class="row">
+          <h2>运行日志</h2>
+          <button class="push" id="clean">清除</button>
+        </div>
+        <div id="logs" role="log"></div>
+      </section>
+    </main>
+    <dialog id="dialog">
+      <form id="form">
+        <div class="row full">
+          <h2>工作台设置</h2>
+          <button type="button" id="close" class="push">关闭</button>
+        </div>
+        <label class="full">模型服务地址<input name="base_url" type="url" placeholder="https://…" /></label>
+        <label>模型名称<input name="model" required value="qwen3-vl-plus" /></label>
+        <label
+          >坐标格式<select name="coord">
+            <option value="1000">0 – 1000</option>
+            <option value="pixel">像素</option>
+            <option value="1">0 – 1</option>
+          </select></label
+        >
+        <label class="full">API Key<input type="password" autocomplete="off" name="key" /></label>
+        <label class="full"><input type="checkbox" name="clear_key" /> 删除已保存的密钥</label>
+        <label class="full">识别提示词<textarea name="prompt" rows="3"></textarea></label>
+        <label>超时（秒）<input name="timeout" type="number" min="1" max="120" required /></label>
+        <label>置信度<input name="conf" type="number" min="0.01" max="1" step="0.01" required /></label>
+        <label
+          >推理尺寸<select name="imgsz">
+            <option>416</option>
+            <option>512</option>
+            <option>640</option>
+          </select></label
+        >
+        <label
+          >跟踪器<select name="tracker">
+            <option value="bytetrack">ByteTrack</option>
+            <option value="botsort">BoT-SORT</option>
+          </select></label
+        >
+        <label class="full"
+          ><input name="auto_recover" type="checkbox" /> 全部目标丢失 5
+          秒后自动向模型发送一帧，重新识别一次，需手动确认</label
+        >
+        <p class="full">保存时同时记住主界面的摄像头与分辨率。测试仅使用已保存配置，不发送图片。</p>
+        <div class="row full">
+          <button type="button" id="test">测试已保存配置</button
+          ><button class="primary push" id="save">保存设置</button>
+        </div>
+        <output id="notice" class="full"></output>
+      </form>
+    </dialog>
+  </body>
 </html>
