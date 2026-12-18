@@ -2,6 +2,12 @@
 
 Windows 10/11，建议 Python 3.10–3.12。使用包含 `run_web.py` 的 `feature/smartvision` 分支。保留 Ultralytics AGPL-3.0 许可证，模型权重及个人实验数据不随 Git 发布。
 
+## 来源与许可
+
+SmartVision 是基于 [Ultralytics](https://github.com/ultralytics/ultralytics) 的独立修改版，非官方产品。2026-12-18 增加了网页标注、在线 VLM 接入和本机 YOLOE 跟踪。原版权声明保留，修改版继续采用 [AGPL-3.0](./LICENSE)。
+
+分发或向网络用户提供修改版时，请保留许可和修改说明，并向用户免费提供与实际运行版本对应的完整源代码（包括构建和安装脚本）。部署其他版本时，请同步更新网页中的源码链接。
+
 ## 首次安装
 
 在项目根目录打开 PowerShell。新环境需要安装本仓库的依赖；已有本地虚拟环境时无需重复创建。

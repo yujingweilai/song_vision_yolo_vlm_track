@@ -22,7 +22,7 @@ permissions:
 jobs:
   actions:
     # Fork PR runs get no secrets or write token, so the fork PR webhook formats, labels and summarizes them instead
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.repository == 'ultralytics/ultralytics' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - name: Run Ultralytics Actions
